@@ -152,12 +152,6 @@ mod errors;
 mod jiter;
 mod number_decoder;
 mod parse;
-#[cfg(feature = "python")]
-mod py_lossless_float;
-#[cfg(feature = "python")]
-mod py_string_cache;
-#[cfg(feature = "python")]
-mod python;
 #[cfg(target_arch = "aarch64")]
 mod simd_aarch64;
 mod string_decoder;
@@ -168,15 +162,6 @@ pub use jiter::{Jiter, JiterResult};
 pub use number_decoder::{NumberAny, NumberInt};
 pub use parse::Peek;
 pub use value::{JsonArray, JsonObject, JsonValue};
-
-#[cfg(feature = "python")]
-pub use py_lossless_float::{FloatMode, LosslessFloat};
-#[cfg(feature = "python")]
-pub use py_string_cache::{
-    cache_clear, cache_usage, cached_py_string, cached_py_string_ascii, pystring_ascii_new, StringCacheMode,
-};
-#[cfg(feature = "python")]
-pub use python::{map_json_error, PythonParse};
 
 #[derive(Debug, Clone, Copy)]
 pub enum PartialMode {

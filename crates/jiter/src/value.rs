@@ -33,62 +33,6 @@ pub type JsonArray<'s> = Arc<Vec<JsonValue<'s>>>;
 /// It is up to the user to handle this case and decide how to proceed.
 pub type JsonObject<'s> = Arc<Vec<(Cow<'s, str>, JsonValue<'s>)>>;
 
-#[cfg(feature = "python")]
-impl<'py> pyo3::IntoPyObject<'py> for JsonValue<'_> {
-    type Error = pyo3::PyErr;
-    type Target = pyo3::PyAny;
-    type Output = pyo3::Bound<'py, pyo3::PyAny>;
-
-    fn into_pyobject(self, py: pyo3::Python<'py>) -> Result<Self::Output, Self::Error> {
-        use pyo3::prelude::*;
-        match self {
-            Self::Null => Ok(py.None().into_pyobject(py)?),
-            Self::Bool(b) => Ok(b.into_pyobject(py)?.to_owned().into_any()),
-            Self::Int(i) => Ok(i.into_pyobject(py)?.into_any()),
-            #[cfg(feature = "num-bigint")]
-            Self::BigInt(b) => Ok(b.into_pyobject(py)?.into_any()),
-            Self::Float(f) => Ok(f.into_pyobject(py)?.into_any()),
-            Self::Str(s) => Ok(s.into_pyobject(py)?.into_any()),
-            Self::Array(v) => Ok(pyo3::types::PyList::new(py, v.iter())?.into_any()),
-            Self::Object(o) => {
-                let dict = pyo3::types::PyDict::new(py);
-                for (k, v) in o.iter() {
-                    dict.set_item(k, v).unwrap();
-                }
-                Ok(dict.into_any())
-            }
-        }
-    }
-}
-
-#[cfg(feature = "python")]
-impl<'py> pyo3::IntoPyObject<'py> for &'_ JsonValue<'_> {
-    type Error = pyo3::PyErr;
-    type Target = pyo3::PyAny;
-    type Output = pyo3::Bound<'py, pyo3::PyAny>;
-
-    fn into_pyobject(self, py: pyo3::Python<'py>) -> Result<Self::Output, Self::Error> {
-        use pyo3::prelude::*;
-        match self {
-            JsonValue::Null => Ok(py.None().into_pyobject(py)?),
-            JsonValue::Bool(b) => Ok(b.into_pyobject(py)?.to_owned().into_any()),
-            JsonValue::Int(i) => Ok(i.into_pyobject(py)?.into_any()),
-            #[cfg(feature = "num-bigint")]
-            JsonValue::BigInt(b) => Ok(b.into_pyobject(py)?.into_any()),
-            JsonValue::Float(f) => Ok(f.into_pyobject(py)?.into_any()),
-            JsonValue::Str(s) => Ok(s.into_pyobject(py)?.into_any()),
-            JsonValue::Array(v) => Ok(pyo3::types::PyList::new(py, v.iter())?.into_any()),
-            JsonValue::Object(o) => {
-                let dict = pyo3::types::PyDict::new(py);
-                for (k, v) in o.iter() {
-                    dict.set_item(k, v).unwrap();
-                }
-                Ok(dict.into_any())
-            }
-        }
-    }
-}
-
 impl<'j> JsonValue<'j> {
     /// Parse a JSON enum from a byte slice, returning a borrowed version of the enum - e.g. strings can be
     /// references into the original byte slice.

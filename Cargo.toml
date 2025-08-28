@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/jiter", "crates/jiter-python", "crates/fuzz"]
+members = ["crates/jiter", "crates/fuzz"]
 resolver = "2"
 
 [workspace.package]
@@ -23,7 +23,3 @@ codegen-units = 1
 [profile.profiling]
 inherits = "release"
 debug = true
-
-[workspace.dependencies]
-pyo3 = { version = "0.25" }
-pyo3-build-config = { version = "0.25" }
